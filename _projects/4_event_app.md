@@ -1,42 +1,35 @@
 ---
 layout: page
 title: Caju Social Club
-description: Full-stack event management web application with Supabase backend
-importance: 4
+description: Multi-platform community & event platform (web, Android, iOS) — designed and built end to end
+importance: 1
 img: assets/img/caju.png
 category: software
 ---
 
-## Caju Social Club - Event Management Platform
+## Caju Social Club
 
-**Live Site**: [cajusocialclub.com](https://cajusocialclub.com)
+**Live**: [cajusocialclub.com](https://cajusocialclub.com) · Android · iOS
 
 ### Overview
 
-Designed and developed a full-stack web application that enables users to create profiles, select interests, and register for community events. The platform streamlines event discovery and registration for social club members.
+I founded, designed and built Caju Social Club as the sole full-stack developer: a community and event platform where members create profiles, pick their interests, discover events and register for them. It runs as a responsive web app and as native apps on Android and iOS, all backed by a single PostgreSQL data model.
 
-### Technical Architecture
+### Architecture
 
-- **Frontend**: JavaScript with responsive UI design
-- **Backend**: Supabase (PostgreSQL-based Backend-as-a-Service)
-- **Authentication**: Supabase Auth with secure user session management
-- **Database**: PostgreSQL with Row-Level Security (RLS) policies
-
-### Key Features
-
-- User profile creation and management
-- Interest-based event recommendations
-- Event registration and tracking
-- Secure authentication flows
-- Real-time database updates
+- **Clients**: Web (JavaScript, responsive UI), Android app, iOS app
+- **Backend**: Supabase (PostgreSQL + Auth + REST) shared across all clients
+- **Database**: PostgreSQL with Row-Level Security (RLS) policies for per-user data isolation
+- **Auth**: Supabase Auth with secure session management on every platform
 
 ### Data Engineering
 
-- Architected the relational database schema in PostgreSQL
-- Implemented Row-Level Security (RLS) policies for data protection
-- Designed efficient queries for event filtering and user matching
-- Managed user authentication and session handling via Supabase Auth
+- Architected the relational schema for users, interests, events and registrations
+- Wrote RLS policies so every query is scoped to the authenticated user at the database layer
+- Designed efficient queries for event filtering, interest-based recommendations and user matching
+- Built the analytics layer (attendance, engagement, growth) used to make product decisions
+- Kept one schema and one API contract serving three clients, so features ship to web and mobile together
 
-### Technologies Used
+### Technologies
 
-`JavaScript` `Supabase` `PostgreSQL` `SQL` `REST APIs` `Row-Level Security`
+`JavaScript` `Supabase` `PostgreSQL` `SQL` `Row-Level Security` `REST APIs` `Android` `iOS`

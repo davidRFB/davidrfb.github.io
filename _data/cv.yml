@@ -4,7 +4,7 @@
     - name: Full Name
       value: David Ricardo Figueroa Blanco
     - name: Location
-      value: Genoa, Italy
+      value: Madrid, Spain
     - name: Languages
       value: Spanish (Native), English (Professional), Italian (Conversational), Portuguese (Intermediate)
 
@@ -34,23 +34,44 @@
         - "Award: Best Thesis Presentation (2018), Department of Chemistry"
         - "Distinction: Beca Quiero Estudiar Escala (Merit-based Scholarship)"
 
-- title: Research Experience
+- title: Professional Experience
+  type: time_table
+  contents:
+    - title: Founder & Full-Stack Developer
+      institution: Caju Social Club (cajusocialclub.com) - Web, Android & iOS
+      year: 2025 – Present
+      description:
+        - Designed and built a multi-platform community and event platform from scratch (web app plus native Android and iOS apps)
+        - Architected the PostgreSQL data model on Supabase and enforced Row-Level Security (RLS) policies for per-user data isolation
+        - Implemented authentication, session management and REST integrations shared across all three clients
+        - Built the data layer for user profiles, interests, event discovery and registration, plus analytics used for product decisions
+    - title: Data & MLOps Engineer
+      institution: Gambooza, Spain
+      year: 2025 – 2026
+      description:
+        - Designed and maintained data pipelines for computer-vision products, ingesting data over HTTP from distributed client sites across Spain
+        - Scaled ingestion, transformation and cleaning systems to serve ~150 clients, planning and provisioning compute for each new client onboarding
+        - Owned the data pipelines feeding regression, classification, object-detection and segmentation models; ran drift analysis to keep models reliable in production
+        - Developed computer-vision models (YOLO, segmentation) for food-waste applications
+        - Built automated, agentic reporting that delivers model-driven insights to clients via WhatsApp, integrated with monetization workflows
+
+- title: Research Experience (PhD)
   type: time_table
   contents:
     - title: PhD Researcher - AI for Structural Drug Design
       institution: Italian Institute of Technology (IIT), Genoa, Italy
       year: 2020 – 2024
       description:
-        - Designed 3D Convolutional Neural Networks (3D-CNN) using PyTorch for fragment-based drug design
-        - Achieved 70% top-1 accuracy and >80% top-5 accuracy on protein-ligand binding prediction
-        - Built end-to-end data pipeline to process ~215,000 PDB entries
-        - Developed PyMOL Plugin for real-time model inference visualization
-        - Utilized MLflow for experiment tracking and model versioning
+        - Built an end-to-end ETL pipeline over the entire Protein Data Bank (~215,000 entries): sequence-identity clustering, SASA filtering and atom-type standardization
+        - Engineered the input pipeline converting raw 3D coordinates into voxelized grids for model consumption
+        - Designed and trained 3D Convolutional Neural Networks (3D-CNN) in PyTorch; 70% top-1 / >80% top-5 accuracy on protein-ligand binding prediction
+        - Used MLflow for experiment tracking, model versioning and reproducibility
+        - Shipped a PyMOL plugin (Python/GUI) for real-time model inference inside the chemists' workflow
     - title: PhD Researcher - Biophysical Modeling of DNA Polymerases
       institution: Italian Institute of Technology (IIT), Genoa, Italy
       year: 2020 – 2024
       description:
-        - Conducted over 6 microseconds of unbiased Molecular Dynamics simulations using Amber 2022
+        - Managed over 6 microseconds of GPU-accelerated Molecular Dynamics simulations (Amber 2022, pmemd.cuda) on HPC clusters with SLURM
         - Performed Alchemical Free Energy Perturbation (FEP) calculations (>1 μs aggregate sampling)
         - Applied Alchemical Transfer Method (ATM) using OpenMM at Universitat Pompeu Fabra
         - Published findings in Journal of Chemical Information and Modeling
@@ -58,9 +79,9 @@
       institution: DeepChem (Open Source Library)
       year: 2024
       description:
-        - Mentored student project enhancing DeepChem's capabilities
-        - Conducted weekly code reviews and guided Pull Request lifecycle
-        - Authored tutorial on modeling Proteolysis Targeting Chimeras (PROTACs)
+        - Defined the project roadmap and mentored a student through the full Pull Request lifecycle, CI/CD and code review
+        - Contribution successfully merged into the core library
+        - Authored a tutorial on modeling Proteolysis Targeting Chimeras (PROTACs); contributed protein sequence featurizers and documentation PRs
 
 - title: Teaching Experience
   type: time_table
@@ -77,21 +98,44 @@
 - title: Technical Skills
   type: nested_list
   contents:
-    - title: Computational Chemistry & Physics
+    - title: Data Engineering
+      items:
+        - "Languages: Python (Expert), SQL/PostgreSQL (Advanced), Bash (Proficient), JavaScript (Intermediate)"
+        - "Pipelines: ETL/ELT design, HTTP ingestion from distributed sources, data cleaning & validation, Pandas, NumPy, SciPy"
+        - "Storage & Backend: PostgreSQL, Supabase (Auth, RLS, REST), RCSB PDB / UniProt APIs"
+    - title: MLOps & Cloud
+      items:
+        - "Serving & Packaging: FastAPI, Docker, Hugging Face Spaces, Google Cloud Platform (GCP)"
+        - "Monitoring & Tracking: MLflow, model drift analysis, experiment versioning"
+        - "Compute: HPC clusters (SLURM), GPU workloads, resource provisioning per client"
+        - "Automation: Google Apps Script, Gemini API, agentic reporting (WhatsApp)"
+    - title: Machine Learning
+      items:
+        - "Frameworks: PyTorch (Advanced), Scikit-learn, TensorFlow, DeepChem"
+        - "Computer Vision: YOLO, segmentation, object detection, 3D-CNNs"
+        - "Techniques: Hyperparameter tuning, cross-validation, sequence models"
+    - title: Full-Stack & Mobile
+      items:
+        - "Web: JavaScript, responsive UI, REST APIs"
+        - "Mobile: Android and iOS apps (Caju Social Club)"
+        - "Workflow: Git/GitHub, CI/CD, Jupyter"
+    - title: Scientific Computing
       items:
         - "MD Engines: Amber (Expert), OpenMM (Advanced), GROMACS"
         - "Quantum Chemistry: Gaussian, CP2K (QM/MM), ORCA"
-        - "Methods: Molecular Dynamics, Alchemical Free Energy (FEP, TI, ATM), Homology Modeling, Docking"
-    - title: Data Science & Machine Learning
-      items:
-        - "Languages: Python (Expert), Bash (Proficient), SQL (Intermediate), JavaScript (Basic)"
-        - "ML Frameworks: PyTorch (Advanced), Scikit-learn, TensorFlow"
-        - "Data: Pandas, NumPy, SciPy, Matplotlib, Seaborn"
-        - "Workflow: MLflow, Git/GitHub, Jupyter Notebooks, PyMOL Plugin Development"
-    - title: Cloud & DevOps
-      items:
-        - "Infrastructure: HPC Environments (SLURM), Supabase"
-        - "APIs: Google Gemini, RESTful API integration"
+        - "Methods: Molecular Dynamics, Alchemical Free Energy (FEP, TI, ATM), Docking, RDKit, PyMOL scripting"
+
+- title: Certifications
+  type: time_table
+  contents:
+    - title: Deep Learning Specialization
+      institution: DeepLearning.AI (Andrew Ng)
+      description:
+        - Convolutional Neural Networks, Sequence Models, Improving Deep Neural Networks, Structuring ML Projects, Advanced Learning Algorithms, Supervised ML
+    - title: Software Development Fundamentals (SD1x)
+      institution: PennX (University of Pennsylvania)
+      description:
+        - Core software engineering principles, data structures and testing
 
 - title: Honors and Awards
   type: time_table
