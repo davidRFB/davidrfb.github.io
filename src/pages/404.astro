@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Page not found">
+  <section class="wrap nf">
+    <h1 class="section__title">This page moved or never existed.</h1>
+    <p class="section__lede">The site was rebuilt in 2026, so some old links point nowhere. Everything still lives here:</p>
+    <ul class="nf__links ui" role="list">
+      <li><a class="textlink" href="/#work">Selected work <span aria-hidden="true">→</span></a></li>
+      <li><a class="textlink" href="/writing/">Writing <span aria-hidden="true">→</span></a></li>
+      <li><a class="textlink" href="/assets/pdf/cv.pdf">CV (PDF) <span aria-hidden="true">↓</span></a></li>
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    display: grid;
+    gap: var(--space-xl);
+    padding-block: var(--space-3xl);
+  }
+
+  .nf h1 {
+    max-width: 16ch;
+  }
+
+  .nf__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-md) var(--space-xl);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>

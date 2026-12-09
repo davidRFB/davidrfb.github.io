@@ -1,0 +1,85 @@
+/* Hallmark · genre: editorial · macrostructure: Split Studio (H6 photographic hero) · theme: Newsprint
+ * paper: warm oat (light) · display: Newsreader roman 700 · accent: vermilion oklch(52% 0.18 32)
+ * enrichment: real product screenshots (no drawn chrome) · nav: N9 · footer: Ft6
+ * tone: editorial · audience: founders + hiring managers for FDE / AI roles · use: get in touch
+ * pre-emit critique: P4 H4 E4 S5 R4 V4
+ */
+:root {
+  /* Colour — warm newsprint, hue anchored at 70–85 */
+  --color-paper: oklch(96.8% 0.011 85);
+  --color-paper-2: oklch(93.4% 0.014 82);
+  --color-rule: oklch(84% 0.013 78);
+  --color-neutral: oklch(50% 0.013 70);
+  --color-muted: oklch(38% 0.013 65);
+  --color-ink: oklch(20% 0.014 60);
+  --color-accent: oklch(52% 0.18 32);
+  --color-focus: oklch(52% 0.18 32);
+  --color-selection: oklch(88% 0.07 40);
+
+  /* Night surfaces: the hero and anything set on it */
+  --color-night: oklch(16% 0.012 55);
+  --color-night-ink: oklch(95% 0.010 85);
+  --color-night-muted: oklch(80% 0.012 80);
+  --color-night-rule: oklch(42% 0.012 70);
+  --color-night-accent: oklch(76% 0.13 45);
+  --color-scrim-strong: oklch(14% 0.012 55 / 0.92);
+  --color-scrim-soft: oklch(14% 0.012 55 / 0.55);
+  --color-scrim-faint: oklch(14% 0.012 55 / 0.12);
+
+  /* Type */
+  --font-display: 'Newsreader Variable', 'Newsreader', ui-serif, Georgia, serif;
+  --font-body: 'Newsreader Variable', 'Newsreader', ui-serif, Georgia, serif;
+  --font-ui: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-prose: 1.1875rem;
+  --text-md: 1.25rem;
+  --text-lg: 1.5625rem;
+  --text-xl: 1.953rem;
+  --text-2xl: clamp(1.9rem, 1.6vw + 1.3rem, 2.441rem);
+  --text-display: clamp(2.6rem, 4.4vw + 1rem, 5rem);
+  --text-stat: clamp(4rem, 9vw, 7rem);
+
+  /* Space — 4 pt scale */
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+  --space-3xl: 4.5rem;
+  --space-4xl: 7rem;
+  --page-gutter: clamp(1rem, 4vw, 3rem);
+  --page-max: 78rem;
+  --measure: 65ch;
+
+  /* Lines and corners */
+  --rule-hair: 1px solid var(--color-rule);
+  --radius-sm: 2px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-in: cubic-bezier(0.5, 0, 0.9, 0.4);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 140ms;
+  --dur-base: 240ms;
+  --dur-slow: 900ms;
+  --dur-hero: 5200ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-paper: oklch(17% 0.010 60);
+    --color-paper-2: oklch(21% 0.011 60);
+    --color-rule: oklch(33% 0.011 62);
+    --color-neutral: oklch(68% 0.010 75);
+    --color-muted: oklch(79% 0.010 80);
+    --color-ink: oklch(93% 0.010 85);
+    --color-accent: oklch(72% 0.14 38);
+    --color-focus: oklch(72% 0.14 38);
+    --color-selection: oklch(36% 0.08 38);
+  }
+}

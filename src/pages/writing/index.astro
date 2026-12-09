@@ -1,0 +1,85 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+const posts = (await getCollection('writing')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const fmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+---
+
+<Base title="Writing" description="Lab notes on computer vision, MLOps and shipping models, starting with the MANO sign-language project.">
+  <section class="wrap writing">
+    <header class="section__head writing__head">
+      <h1 class="section__title">Writing</h1>
+      <p class="section__lede">
+        Lab notes from projects in progress, written as I go. The first series follows MANO, a real-time Colombian
+        Sign Language recognizer, from first dataset to deployed app.
+      </p>
+    </header>
+    <ol class="list" role="list">
+      {
+        posts.map((post) => (
+          <li>
+            <a class="item" href={`/writing/${post.id}/`}>
+              <time class="meta" datetime={post.data.date.toISOString()}>{fmt.format(post.data.date)}</time>
+              <span class="item__title">{post.data.title}</span>
+              <span class="item__desc">{post.data.description}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+</Base>
+
+<style>
+  .writing__head {
+    padding-top: var(--space-2xl);
+  }
+
+  .list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--color-ink);
+  }
+
+  .item {
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 1fr);
+    gap: var(--space-2xs) var(--space-xl);
+    padding-block: var(--space-lg);
+    border-bottom: var(--rule-hair);
+    text-decoration: none;
+  }
+
+  .item time {
+    grid-row: span 2;
+    padding-top: 0.3em;
+  }
+
+  .item__title {
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .item:hover .item__title {
+    color: var(--color-accent);
+  }
+
+  .item__desc {
+    color: var(--color-muted);
+    font-size: var(--text-base);
+  }
+
+  @media (max-width: 40rem) {
+    .item {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .item time {
+      grid-row: auto;
+    }
+  }
+</style>

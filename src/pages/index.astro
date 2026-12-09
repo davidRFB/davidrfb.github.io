@@ -1,0 +1,429 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import CaseDiptych from '../components/CaseDiptych.astro';
+import { experience, papers, profile } from '../data/site';
+
+const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+const products = work.filter((w) => w.data.kind === 'product');
+const phd = work.find((w) => w.id === 'phd-drug-design');
+const mano = work.find((w) => w.id === 'mano');
+const notebook = (await getCollection('writing')).sort((a, b) => a.data.date.valueOf() - b.data.date.valueOf());
+const fmt = new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric' });
+
+const principles = [
+  {
+    title: 'Start with the people doing the work.',
+    body: 'Before writing code I learn how the job gets done today: the account manager’s approval loop, the chemist’s PyMOL session, the client who reads reports on WhatsApp.',
+  },
+  {
+    title: 'Ship one thin slice, end to end.',
+    body: 'Data in, model, output in front of a real user, then fix the weakest link. My sign-language model scored 100% on the test set and failed on a live webcam. Running it early is how I found the problem was in the data.',
+  },
+  {
+    title: 'Make it observable.',
+    body: 'Drift checks, experiment tracking and reports a non-engineer can read, so problems show up for me before they show up for the client.',
+  },
+  {
+    title: 'Put AI where people already are.',
+    body: 'A PyMOL plugin for chemists, WhatsApp reports for clients who never open a dashboard, an MCP server so Claude drafts inside Campflows. A person approves before anything reaches a customer.',
+  },
+];
+---
+
+<Base navTone="night">
+  <Hero />
+
+  <section class="section wrap" id="work" aria-labelledby="work-title">
+    <header class="section__head">
+      <h2 class="section__title" id="work-title">Selected work</h2>
+      <p class="section__lede">
+        Products and systems that are live today or ran in production. Most were built at Meriggiare Studio, which I
+        co-founded and lead on the technical side.
+      </p>
+    </header>
+    {products.map((entry, i) => <CaseDiptych entry={entry} flip={i % 2 === 1} />)}
+  </section>
+
+  <section class="section wrap" id="approach" aria-labelledby="approach-title">
+    <header class="section__head">
+      <h2 class="section__title" id="approach-title">How I work</h2>
+      <p class="section__lede">
+        Forward deployed means I go to where the problem is instead of waiting for a ticket. In practice it comes down
+        to four habits.
+      </p>
+    </header>
+    <ol class="principles" role="list">
+      {
+        principles.map((p) => (
+          <li class="principle">
+            <h3 class="principle__title">{p.title}</h3>
+            <p class="principle__body">{p.body}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="section wrap" id="research" aria-labelledby="research-title">
+    <header class="section__head">
+      <h2 class="section__title" id="research-title">Research</h2>
+      <p class="section__lede">
+        Before products, I spent four years at the Italian Institute of Technology building deep-learning models and
+        simulations for drug discovery.
+      </p>
+    </header>
+    <div class="research">
+      {
+        phd && (
+          <div class="research__phd">
+            <h3 class="research__title">
+              <a href={`/work/${phd.id}/`}>{phd.data.title}</a>
+            </h3>
+            <p class="meta">{phd.data.role} · {phd.data.period}</p>
+            <ul class="research__points" role="list">
+              {phd.data.highlights.map((h) => <li>{h}</li>)}
+            </ul>
+            <a class="chip" href={`/work/${phd.id}/`}>
+              Read about the PhD
+            </a>
+          </div>
+        )
+      }
+      <div class="papers">
+        <h3 class="papers__title ui">Publications</h3>
+        <ol class="papers__list" role="list">
+          {
+            papers.map((p) => (
+              <li class="paper">
+                <span class="paper__year meta">{p.year}</span>
+                <div class="paper__body">
+                  <a class="paper__name" href={`https://doi.org/${p.doi}`}>
+                    {p.title}
+                  </a>
+                  <p class="paper__authors">{p.authors}</p>
+                  <p class="meta">{p.venue}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="notebook" aria-labelledby="notebook-title">
+    <header class="section__head">
+      <h2 class="section__title" id="notebook-title">Lab notebook</h2>
+      <p class="section__lede">
+        {mano?.data.summary} Six write-ups, including the experiments that failed.
+      </p>
+      {
+        mano && (
+          <p class="notebook__links">
+            {mano.data.url && (
+              <a class="textlink" href={mano.data.url}>
+                Try the live demo <span aria-hidden="true">↗</span>
+              </a>
+            )}
+            {mano.data.repo && (
+              <a class="textlink" href={mano.data.repo}>
+                Source on GitHub <span aria-hidden="true">↗</span>
+              </a>
+            )}
+          </p>
+        )
+      }
+    </header>
+    <ol class="entries" role="list">
+      {
+        notebook.map((post, i) => (
+          <li>
+            <a class="entry" href={`/writing/${post.id}/`}>
+              <span class="entry__num meta">{String(i + 1).padStart(2, '0')}</span>
+              <span class="entry__title">{post.data.title}</span>
+              <span class="entry__desc">{post.data.description}</span>
+              <time class="entry__date meta" datetime={post.data.date.toISOString()}>
+                {fmt.format(post.data.date)}
+              </time>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="section wrap" id="experience" aria-labelledby="experience-title">
+    <header class="section__head">
+      <h2 class="section__title" id="experience-title">Experience</h2>
+      <p class="section__lede">
+        Based in {profile.location}. I work in {profile.languages}.
+      </p>
+    </header>
+    <table class="xp ui">
+      <caption class="visually-hidden">Roles and education, most recent first</caption>
+      <tbody>
+        {
+          experience.map((x) => (
+            <tr>
+              <td class="xp__period">{x.period}</td>
+              <th scope="row" class="xp__role">{x.role}</th>
+              <td class="xp__org">{x.org}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+    <p class="xp__cv">
+      <a class="textlink" href={profile.cv}>Download the full CV (PDF) <span aria-hidden="true">↓</span></a>
+    </p>
+  </section>
+</Base>
+
+<style>
+  /* How I work */
+  .principles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2xl) var(--space-3xl);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: principle;
+  }
+
+  .principle {
+    display: grid;
+    gap: var(--space-sm);
+    padding-top: var(--space-lg);
+    border-top: 1px solid var(--color-ink);
+    counter-increment: principle;
+  }
+
+  .principle__title {
+    font-size: var(--text-lg);
+    line-height: 1.2;
+  }
+
+  .principle__title::before {
+    content: counter(principle) '. ';
+    color: var(--color-accent);
+    font-variant-numeric: lining-nums;
+  }
+
+  .principle__body {
+    color: var(--color-muted);
+    max-width: 52ch;
+  }
+
+  /* Research */
+  .research {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--space-3xl);
+    align-items: start;
+  }
+
+  .research__phd {
+    display: grid;
+    gap: var(--space-lg);
+    justify-items: start;
+  }
+
+  .research__title {
+    font-size: var(--text-2xl);
+  }
+
+  .research__title a {
+    text-decoration: none;
+  }
+
+  .research__title a:hover {
+    color: var(--color-accent);
+  }
+
+  .research__points {
+    display: grid;
+    gap: var(--space-sm);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-base);
+    color: var(--color-muted);
+  }
+
+  .research__points li {
+    padding-left: var(--space-lg);
+    position: relative;
+  }
+
+  .research__points li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.72em;
+    width: 0.6em;
+    height: 1px;
+    background: var(--color-accent);
+  }
+
+  .papers__title {
+    font-weight: 600;
+    padding-bottom: var(--space-sm);
+    border-bottom: 1px solid var(--color-ink);
+  }
+
+  .papers__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .paper {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    gap: var(--space-md);
+    padding-block: var(--space-lg);
+    border-bottom: var(--rule-hair);
+  }
+
+  .paper__year {
+    padding-top: 0.3em;
+  }
+
+  .paper__body {
+    display: grid;
+    gap: var(--space-2xs);
+  }
+
+  .paper__name {
+    font-size: var(--text-md);
+    line-height: 1.35;
+    text-decoration: none;
+  }
+
+  .paper__name:hover {
+    color: var(--color-accent);
+  }
+
+  .paper__authors {
+    font-size: var(--text-base);
+    color: var(--color-muted);
+  }
+
+  /* Notebook */
+  .notebook__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-md) var(--space-xl);
+  }
+
+  .entries {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--color-ink);
+  }
+
+  .entry {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr) minmax(0, 1fr) 6rem;
+    gap: var(--space-md) var(--space-xl);
+    align-items: baseline;
+    padding-block: var(--space-lg);
+    border-bottom: var(--rule-hair);
+    text-decoration: none;
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .entry:hover {
+    background: var(--color-paper-2);
+  }
+
+  .entry__title {
+    font-family: var(--font-display);
+    font-size: var(--text-md);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .entry:hover .entry__title {
+    color: var(--color-accent);
+  }
+
+  .entry__desc {
+    font-size: var(--text-base);
+    color: var(--color-muted);
+  }
+
+  .entry__date {
+    text-align: right;
+  }
+
+  /* Experience */
+  .xp {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-base);
+    border-top: 1px solid var(--color-ink);
+  }
+
+  .xp td,
+  .xp th {
+    padding: var(--space-md) var(--space-lg) var(--space-md) 0;
+    border-bottom: var(--rule-hair);
+    text-align: left;
+    vertical-align: baseline;
+  }
+
+  .xp__period {
+    width: 9rem;
+    color: var(--color-neutral);
+    white-space: nowrap;
+  }
+
+  .xp__role {
+    font-weight: 600;
+  }
+
+  .xp__org {
+    color: var(--color-muted);
+  }
+
+  .xp__cv {
+    margin-top: var(--space-xl);
+  }
+
+  @media (max-width: 60rem) {
+    .principles,
+    .research {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .entry {
+      grid-template-columns: 2.5rem minmax(0, 1fr);
+    }
+
+    .entry__desc,
+    .entry__date {
+      grid-column: 2;
+      text-align: left;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .xp tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      padding-block: var(--space-sm);
+      border-bottom: var(--rule-hair);
+    }
+
+    .xp td,
+    .xp th {
+      padding: 0;
+      border: 0;
+    }
+  }
+</style>
