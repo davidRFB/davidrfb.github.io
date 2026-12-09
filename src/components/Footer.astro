@@ -1,0 +1,81 @@
+---
+import { profile } from '../data/site';
+const year = new Date().getFullYear();
+---
+
+<footer class="foot" id="contact">
+  <div class="wrap foot__inner">
+    <h2 class="foot__lead">
+      Have a model that works in a notebook and needs to work on Monday? Write to me.
+    </h2>
+    <p class="foot__mail">
+      <a href={`mailto:${profile.email}`}>{profile.email}</a>
+    </p>
+    <p class="foot__close">
+      Tell me who has the problem, what they do today, and what “working” would look like. I’ll reply with how I’d
+      approach it.<br />
+      <span class="foot__sign">— David</span>
+    </p>
+    <ul class="foot__links ui" role="list">
+      <li><a class="textlink" href={profile.linkedin}>LinkedIn <span aria-hidden="true">↗</span></a></li>
+      <li><a class="textlink" href={profile.github}>GitHub <span aria-hidden="true">↗</span></a></li>
+      <li><a class="textlink" href={profile.cv}>CV (PDF) <span aria-hidden="true">↓</span></a></li>
+    </ul>
+    <p class="meta foot__colophon">{profile.location} · {year} · Built with Astro, set in Newsreader and IBM Plex Sans.</p>
+  </div>
+</footer>
+
+<style>
+  .foot {
+    margin-top: var(--space-4xl);
+    padding-block: var(--space-4xl) var(--space-2xl);
+    border-top: var(--rule-hair);
+  }
+
+  .foot__inner {
+    display: grid;
+    gap: var(--space-xl);
+  }
+
+  .foot__lead {
+    max-width: 20ch;
+    font-size: var(--text-display);
+  }
+
+  .foot__mail {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    overflow-wrap: anywhere;
+  }
+
+  .foot__mail a {
+    text-decoration-color: var(--color-accent);
+    text-decoration-thickness: 2px;
+  }
+
+  .foot__close {
+    max-width: 52ch;
+    color: var(--color-muted);
+  }
+
+  .foot__sign {
+    display: inline-block;
+    margin-top: var(--space-sm);
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+
+  .foot__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-md) var(--space-xl);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .foot__colophon {
+    padding-top: var(--space-xl);
+    border-top: var(--rule-hair);
+  }
+</style>

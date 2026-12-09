@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://davidrfb.github.io/sitemap-index.xml

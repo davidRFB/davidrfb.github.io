@@ -1,0 +1,219 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+  return work.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: { entry, next: work[(i + 1) % work.length] },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<'work'>;
+  next: CollectionEntry<'work'>;
+}
+
+const { entry, next } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+---
+
+<Base title={d.title} description={d.summary}>
+  <article class="wrap cs">
+    <header class="cs__head">
+      <p class="cs__back ui"><a class="textlink" href="/#work"><span aria-hidden="true">←</span> All work</a></p>
+      <h1 class="cs__title">{d.title}</h1>
+      <p class="cs__summary">{d.summary}</p>
+      <dl class="cs__facts ui">
+        <div><dt>Role</dt><dd>{d.role}</dd></div>
+        <div><dt>When</dt><dd>{d.period}</dd></div>
+        <div><dt>Stack</dt><dd>{d.stack.join(' · ')}</dd></div>
+        {
+          (d.url || d.repo) && (
+            <div>
+              <dt>Links</dt>
+              <dd class="cs__links">
+                {d.url && <a href={d.url}>{d.urlLabel ?? d.url}</a>}
+                {d.repo && <a href={d.repo}>Source code</a>}
+              </dd>
+            </div>
+          )
+        }
+      </dl>
+    </header>
+
+    {
+      d.image ? (
+        <figure class="shot cs__shot" style={`view-transition-name: shot-${entry.id}`}>
+          <Image src={d.image} alt={d.imageAlt ?? ''} widths={[960, 1600, 2400]} sizes="(min-width: 78rem) 72rem, 100vw" loading="eager" />
+        </figure>
+      ) : d.stat ? (
+        <div class="cs__stat" style={`view-transition-name: shot-${entry.id}`}>
+          <p class="cs__stat-value">{d.stat.value}</p>
+          <p class="cs__stat-label">{d.stat.label}</p>
+        </div>
+      ) : null
+    }
+
+    <div class="cs__body">
+      <aside class="cs__aside">
+        <h2 class="cs__aside-title ui">In short</h2>
+        <ul role="list">
+          {d.highlights.map((h) => <li>{h}</li>)}
+        </ul>
+      </aside>
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+
+    <nav class="cs__next" aria-label="Next case study">
+      <a href={`/work/${next.id}/`}>
+        <span class="meta">Next</span>
+        <span class="cs__next-title">{next.data.title} <span aria-hidden="true">→</span></span>
+      </a>
+    </nav>
+  </article>
+</Base>
+
+<style>
+  .cs__head {
+    display: grid;
+    gap: var(--space-lg);
+    padding-block: var(--space-2xl) var(--space-3xl);
+  }
+
+  .cs__title {
+    max-width: 18ch;
+    font-size: var(--text-display);
+    view-transition-name: case-title;
+  }
+
+  .cs__summary {
+    max-width: 46ch;
+    font-size: var(--text-lg);
+    line-height: 1.4;
+    color: var(--color-muted);
+  }
+
+  .cs__facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: var(--space-lg) var(--space-xl);
+    margin: 0;
+    padding-top: var(--space-lg);
+    border-top: 1px solid var(--color-ink);
+  }
+
+  .cs__facts dt {
+    color: var(--color-neutral);
+    margin-bottom: var(--space-2xs);
+  }
+
+  .cs__facts dd {
+    margin: 0;
+  }
+
+  .cs__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-md);
+  }
+
+  .cs__shot img {
+    aspect-ratio: 16 / 9;
+  }
+
+  .cs__stat {
+    display: grid;
+    align-content: end;
+    gap: var(--space-sm);
+    min-height: 22rem;
+    padding: var(--space-3xl) var(--space-2xl) var(--space-2xl);
+    background: var(--color-night);
+    color: var(--color-night-ink);
+    border-radius: var(--radius-sm);
+  }
+
+  .cs__stat-value {
+    font-family: var(--font-display);
+    font-size: var(--text-stat);
+    font-weight: 700;
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    font-variant-numeric: lining-nums tabular-nums;
+    color: var(--color-night-accent);
+  }
+
+  .cs__stat-label {
+    font-size: var(--text-md);
+    color: var(--color-night-muted);
+  }
+
+  .cs__body {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: var(--space-3xl);
+    align-items: start;
+    padding-top: var(--space-3xl);
+  }
+
+  .cs__aside {
+    position: sticky;
+    top: var(--space-xl);
+    display: grid;
+    gap: var(--space-md);
+  }
+
+  .cs__aside-title {
+    font-weight: 600;
+    padding-bottom: var(--space-xs);
+    border-bottom: 1px solid var(--color-ink);
+  }
+
+  .cs__aside ul {
+    display: grid;
+    gap: var(--space-md);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-base);
+    color: var(--color-muted);
+  }
+
+  .cs__next {
+    margin-top: var(--space-4xl);
+    border-top: 1px solid var(--color-ink);
+  }
+
+  .cs__next a {
+    display: grid;
+    gap: var(--space-xs);
+    padding-block: var(--space-xl);
+    text-decoration: none;
+  }
+
+  .cs__next-title {
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .cs__next a:hover .cs__next-title {
+    color: var(--color-accent);
+  }
+
+  @media (max-width: 60rem) {
+    .cs__body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .cs__aside {
+      position: static;
+    }
+  }
+</style>

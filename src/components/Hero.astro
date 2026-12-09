@@ -1,0 +1,415 @@
+---
+import { Image } from 'astro:assets';
+import { heroSlides, profile } from '../data/site';
+
+const phrases = heroSlides.map((s) => s.phrase);
+const spoken = `${phrases.slice(0, -1).join(', ')} and ${phrases.at(-1)}.`;
+const first = heroSlides[0];
+---
+
+<section class="hero" data-hero aria-labelledby="hero-title">
+  <div class="hero__stage" aria-hidden="true">
+    {
+      heroSlides.map((s, i) => (
+        <div class:list={['hero__slide', { 'is-active': i === 0 }]} data-slide>
+          <Image
+            src={s.image}
+            alt=""
+            widths={[960, 1600, 2400]}
+            sizes="100vw"
+            loading={i === 0 ? 'eager' : 'lazy'}
+            fetchpriority={i === 0 ? 'high' : 'auto'}
+          />
+        </div>
+      ))
+    }
+  </div>
+  <div class="hero__scrim" aria-hidden="true"></div>
+
+  <div class="wrap hero__body">
+    <h1 class="hero__title" id="hero-title">
+      <span class="hero__lead">Code for</span>
+      <span class="hero__rotator" aria-hidden="true">
+        {
+          heroSlides.map((s, i) => (
+            <span class:list={['hero__phrase', { 'is-active': i === 0 }]} data-phrase>
+              {s.phrase}.
+            </span>
+          ))
+        }
+      </span>
+      <span class="visually-hidden">{spoken}</span>
+    </h1>
+    <p class="hero__lede">
+      I’m {profile.short}, a forward deployed engineer with a PhD in data science. I sit with the people who have the
+      problem, then build the pipeline, the model and the product until it runs without me.
+    </p>
+    <div class="hero__actions">
+      <a class="chip" href="#work">See the work</a>
+      <a class="textlink" href={profile.cv}>Download CV (PDF) <span aria-hidden="true">↓</span></a>
+    </div>
+  </div>
+
+  <div class="wrap hero__foot ui">
+    <ol class="hero__tabs" role="list" aria-label="Projects shown behind the headline">
+      {
+        heroSlides.map((s, i) => (
+          <li>
+            <button
+              class="hero__tab"
+              type="button"
+              data-go={i}
+              aria-current={i === 0 ? 'true' : undefined}
+              aria-label={`Show ${s.project}`}
+            >
+              <span class="hero__bar">
+                <span class="hero__fill" />
+              </span>
+              <span class="hero__tab-label">{s.project}</span>
+            </button>
+          </li>
+        ))
+      }
+    </ol>
+    <div class="hero__meta">
+      <a class="hero__caption" href={first.href} data-caption>
+        <span data-caption-project>{first.project}</span>
+        <span class="hero__caption-note" data-caption-note>{first.note}</span>
+        <span aria-hidden="true">→</span>
+      </a>
+      <button class="hero__pause" type="button" data-pause aria-pressed="false">Pause</button>
+    </div>
+  </div>
+</section>
+
+<script define:vars={{ slides: heroSlides.map(({ project, note, href }) => ({ project, note, href })) }}>
+  const hero = document.querySelector('[data-hero]');
+  if (hero) {
+    const layers = [...hero.querySelectorAll('[data-slide]')];
+    const words = [...hero.querySelectorAll('[data-phrase]')];
+    const tabs = [...hero.querySelectorAll('[data-go]')];
+    const caption = hero.querySelector('[data-caption]');
+    const captionProject = hero.querySelector('[data-caption-project]');
+    const captionNote = hero.querySelector('[data-caption-note]');
+    const pause = hero.querySelector('[data-pause]');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let current = 0;
+
+    const setPaused = (paused) => {
+      hero.classList.toggle('is-paused', paused);
+      pause.setAttribute('aria-pressed', String(paused));
+      pause.textContent = paused ? 'Play' : 'Pause';
+    };
+
+    const show = (next) => {
+      current = (next + slides.length) % slides.length;
+      layers.forEach((el, i) => el.classList.toggle('is-active', i === current));
+      words.forEach((el, i) => {
+        if (el.classList.contains('is-active') && i !== current) {
+          el.classList.add('is-leaving');
+          setTimeout(() => el.classList.remove('is-leaving'), 400);
+        }
+        el.classList.toggle('is-active', i === current);
+      });
+      tabs.forEach((el, i) => {
+        el.classList.toggle('is-done', i < current);
+        if (i === current) el.setAttribute('aria-current', 'true');
+        else el.removeAttribute('aria-current');
+      });
+      caption.href = slides[current].href;
+      captionProject.textContent = slides[current].project;
+      captionNote.textContent = slides[current].note;
+    };
+
+    // The progress bar's CSS animation is the clock: when it ends, advance.
+    hero.addEventListener('animationend', (event) => {
+      if (reduce.matches || !event.target.classList.contains('hero__fill')) return;
+      show(current + 1);
+    });
+
+    tabs.forEach((tab) => tab.addEventListener('click', () => show(Number(tab.dataset.go))));
+    pause.addEventListener('click', () => setPaused(!hero.classList.contains('is-paused')));
+
+    if (reduce.matches) setPaused(true);
+    reduce.addEventListener('change', (e) => setPaused(e.matches));
+  }
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    min-height: max(36rem, min(100svh, 60rem));
+    padding-top: var(--space-4xl);
+    background: var(--color-night);
+    color: var(--color-night-ink);
+    overflow: clip;
+  }
+
+  /* Background layers: crossfade + a slow push-in */
+  .hero__stage,
+  .hero__scrim {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  /* The project shows on the right; the headline side fades to night. */
+  .hero__stage {
+    -webkit-mask-image: linear-gradient(100deg, transparent 36%, var(--color-night) 74%);
+    mask-image: linear-gradient(100deg, transparent 36%, var(--color-night) 74%);
+  }
+
+  .hero__slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity var(--dur-slow) var(--ease-in-out);
+  }
+
+  .hero__slide.is-active {
+    opacity: 1;
+  }
+
+  .hero__slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    filter: saturate(0.95) brightness(0.82);
+    transform: scale(1.08);
+    transform-origin: 70% 40%;
+    transition: transform var(--dur-hero) linear;
+  }
+
+  .hero__slide.is-active img {
+    transform: scale(1.02);
+  }
+
+  .hero__scrim {
+    background:
+      linear-gradient(to bottom, var(--color-scrim-strong) 2%, transparent 18%),
+      linear-gradient(to top, var(--color-scrim-strong) 6%, transparent 32%),
+      linear-gradient(100deg, var(--color-scrim-strong) 40%, var(--color-scrim-faint) 82%);
+  }
+
+  /* Headline */
+  .hero__body {
+    align-self: center;
+    display: grid;
+    gap: var(--space-xl);
+    padding-block: var(--space-2xl);
+  }
+
+  .hero__title {
+    display: grid;
+    font-size: var(--text-display);
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+  }
+
+  .hero__rotator {
+    display: grid;
+    color: var(--color-night-accent);
+  }
+
+  .hero__phrase {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transform: translateY(0.3em);
+    transition:
+      opacity var(--dur-base) var(--ease-in),
+      transform var(--dur-base) var(--ease-in);
+  }
+
+  .hero__phrase.is-active {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 520ms var(--ease-out) 180ms,
+      transform 520ms var(--ease-out) 180ms;
+  }
+
+  .hero__phrase.is-leaving {
+    transform: translateY(-0.25em);
+  }
+
+  .hero__lede {
+    max-width: 52ch;
+    font-size: var(--text-md);
+    line-height: 1.55;
+    color: var(--color-night-muted);
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-md) var(--space-xl);
+  }
+
+  .hero__actions .chip:hover {
+    background: var(--color-night-ink);
+    color: var(--color-night);
+  }
+
+  .hero__actions .textlink:hover {
+    color: var(--color-night-accent);
+  }
+
+  /* Progress tabs + caption */
+  .hero__foot {
+    display: grid;
+    gap: var(--space-md);
+    padding-block: var(--space-lg) var(--space-xl);
+  }
+
+  .hero__tabs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    gap: var(--space-md);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .hero__tab {
+    display: grid;
+    gap: var(--space-xs);
+    width: 100%;
+    min-height: 44px;
+    padding: var(--space-xs) 0;
+    border: 0;
+    background: none;
+    color: var(--color-night-muted);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+
+  .hero__tab:hover,
+  .hero__tab[aria-current='true'] {
+    color: var(--color-night-ink);
+  }
+
+  .hero__bar {
+    display: block;
+    height: 2px;
+    background: var(--color-night-rule);
+    overflow: hidden;
+  }
+
+  .hero__fill {
+    display: block;
+    height: 100%;
+    background: var(--color-night-ink);
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+
+  .hero__tab.is-done .hero__fill {
+    transform: scaleX(1);
+  }
+
+  .hero__tab[aria-current='true'] .hero__fill {
+    animation: hero-fill var(--dur-hero) linear forwards;
+  }
+
+  .is-paused .hero__tab[aria-current='true'] .hero__fill {
+    animation-play-state: paused;
+  }
+
+  @keyframes hero-fill {
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  .hero__tab-label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .hero__meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-md);
+  }
+
+  .hero__caption {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-xs);
+    min-height: 44px;
+    align-items: center;
+    color: var(--color-night-ink);
+    text-decoration: none;
+  }
+
+  .hero__caption:hover {
+    color: var(--color-night-accent);
+  }
+
+  .hero__caption-note {
+    color: var(--color-night-muted);
+  }
+
+  .hero__caption-note::before {
+    content: '· ';
+  }
+
+  .hero__pause {
+    min-height: 44px;
+    padding: 0 var(--space-md);
+    border: 1px solid var(--color-night-rule);
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--color-night-ink);
+    font: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .hero__pause:hover {
+    border-color: var(--color-night-ink);
+  }
+
+  .hero :focus-visible {
+    outline-color: var(--color-night-accent);
+  }
+
+  @media (max-width: 40rem) {
+    .hero__stage {
+      -webkit-mask-image: linear-gradient(to bottom, var(--color-night) 10%, transparent 80%);
+      mask-image: linear-gradient(to bottom, var(--color-night) 10%, transparent 80%);
+    }
+
+    .hero__scrim {
+      background:
+        linear-gradient(to top, var(--color-scrim-strong) 30%, transparent 75%),
+        linear-gradient(var(--color-scrim-soft), var(--color-scrim-soft));
+    }
+
+    .hero__tab-label,
+    .hero__caption-note {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero__tab[aria-current='true'] .hero__fill {
+      animation: none;
+      transform: scaleX(1);
+    }
+
+    .hero__slide img,
+    .hero__slide.is-active img {
+      transform: scale(1.02);
+    }
+  }
+</style>

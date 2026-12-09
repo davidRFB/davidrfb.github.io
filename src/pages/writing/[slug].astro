@@ -1,0 +1,119 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('writing')).sort((a, b) => a.data.date.valueOf() - b.data.date.valueOf());
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post, series: posts.filter((p) => p.data.series && p.data.series === post.data.series) },
+  }));
+}
+
+interface Props {
+  post: CollectionEntry<'writing'>;
+  series: CollectionEntry<'writing'>[];
+}
+
+const { post, series } = Astro.props;
+const { Content } = await render(post);
+const fmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const index = series.findIndex((p) => p.id === post.id);
+const prev = index > 0 ? series[index - 1] : undefined;
+const next = index >= 0 && index < series.length - 1 ? series[index + 1] : undefined;
+---
+
+<Base title={post.data.title} description={post.data.description}>
+  <article class="wrap post">
+    <header class="post__head">
+      <p class="ui"><a class="textlink" href="/writing/"><span aria-hidden="true">←</span> Writing</a></p>
+      <h1 class="post__title">{post.data.title}</h1>
+      <p class="post__desc">{post.data.description}</p>
+      <p class="meta">
+        <time datetime={post.data.date.toISOString()}>{fmt.format(post.data.date)}</time>
+        {post.data.series && index >= 0 && <> · {post.data.series} part {index + 1} of {series.length}</>}
+      </p>
+    </header>
+    <div class="prose post__body">
+      <Content />
+    </div>
+    {
+      (prev || next) && (
+        <nav class="post__pager ui" aria-label="More in this series">
+          {prev ? (
+            <a href={`/writing/${prev.id}/`} class="post__pager-link">
+              <span class="meta">← Previous</span>
+              <span>{prev.data.title}</span>
+            </a>
+          ) : (
+            <span />
+          )}
+          {next && (
+            <a href={`/writing/${next.id}/`} class="post__pager-link post__pager-link--next">
+              <span class="meta">Next →</span>
+              <span>{next.data.title}</span>
+            </a>
+          )}
+        </nav>
+      )
+    }
+  </article>
+</Base>
+
+<style>
+  .post {
+    max-width: calc(var(--measure) + 2 * var(--page-gutter));
+  }
+
+  .post__head {
+    display: grid;
+    gap: var(--space-md);
+    padding-block: var(--space-2xl);
+    margin-bottom: var(--space-xl);
+    border-bottom: 1px solid var(--color-ink);
+  }
+
+  .post__title {
+    font-size: var(--text-2xl);
+    line-height: 1.12;
+  }
+
+  .post__desc {
+    font-size: var(--text-md);
+    color: var(--color-muted);
+  }
+
+  .post__pager {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-xl);
+    margin-top: var(--space-3xl);
+    padding-top: var(--space-lg);
+    border-top: 1px solid var(--color-ink);
+  }
+
+  .post__pager-link {
+    display: grid;
+    gap: var(--space-2xs);
+    font-size: var(--text-base);
+    text-decoration: none;
+  }
+
+  .post__pager-link:hover span:last-child {
+    color: var(--color-accent);
+  }
+
+  .post__pager-link--next {
+    text-align: right;
+  }
+
+  @media (max-width: 40rem) {
+    .post__pager {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .post__pager-link--next {
+      text-align: left;
+    }
+  }
+</style>

@@ -1,0 +1,55 @@
+---
+import { profile } from '../data/site';
+
+interface Props {
+  tone?: 'paper' | 'night';
+}
+const { tone = 'paper' } = Astro.props;
+---
+
+<header class:list={['nav', `nav--${tone}`]}>
+  <a class="nav__mark" href="/" aria-label={`${profile.short}, home`}>{profile.short}</a>
+  <a class="chip nav__cta" href="#contact">Get in touch</a>
+</header>
+
+<style>
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-md);
+    width: 100%;
+    max-width: var(--page-max);
+    margin-inline: auto;
+    padding: var(--space-lg) var(--page-gutter);
+    font-family: var(--font-ui);
+  }
+
+  .nav--night {
+    position: absolute;
+    inset: 0 0 auto 0;
+    z-index: 3;
+    color: var(--color-night-ink);
+  }
+
+  .nav__mark {
+    font-family: var(--font-display);
+    font-size: var(--text-md);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    text-decoration: none;
+    white-space: nowrap;
+    view-transition-name: wordmark;
+  }
+
+  .nav--night .chip:hover {
+    background: var(--color-night-ink);
+    color: var(--color-night);
+  }
+
+  @media (max-width: 22rem) {
+    .nav__cta {
+      padding-inline: 0.8rem;
+    }
+  }
+</style>
